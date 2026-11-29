@@ -22,7 +22,9 @@ def _int(s):
 
 def _iso(s) -> str:
     from .registro import br_para_iso
-    return br_para_iso(s)[:10]
+    iso = br_para_iso(s)[:10]
+    # only real dates go to the site; "não divulgado" / "não verificável" become "" (the app shows its own label)
+    return iso if re.fullmatch(r"\d{4}-\d{2}-\d{2}", iso) else ""
 
 
 def _dados(linhas: list[dict], novas_ids: set[str], empresas: list[dict], agora: datetime,
