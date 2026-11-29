@@ -180,10 +180,12 @@ def main(argv: list[str] | None = None) -> int:
             atualizar_painel(reg.planilha, linhas, novas, agora)
     except Exception as e:  # noqa: BLE001
         log.warning("painel não atualizado: %s", e)
+    from . import testes as mod_testes
+    lista_testes = mod_testes.ler(cfg, hoje)
     try:
         from .site import gerar_site
         caminho = gerar_site(linhas, novas, cfg.get("empresas_alvo") or [], agora,
-                             os.getenv("SITE_PATH", "_site/index.html"), resumo_vigia)
+                             os.getenv("SITE_PATH", "_site/index.html"), resumo_vigia, lista_testes)
         log.info("site gerado em %s", caminho)
     except Exception as e:  # noqa: BLE001
         log.warning("site não gerado: %s", e)
@@ -202,6 +204,9 @@ def main(argv: list[str] | None = None) -> int:
     if not a.sem_alerta:
         texto = alertas.montar_texto(novas, mudancas, erros, cfg["perfil"]["limiar_alerta"], hoje.strftime("%d/%m/%Y"))
         manual = os.getenv("GITHUB_EVENT_NAME") == "workflow_dispatch"
+        secao_testes = mod_testes.texto_telegram(lista_testes)
+        if secao_testes:  # a test deadline is reason enough to message, even with no new jobs
+            texto = (texto or f"<b>◆ Radar de vagas · {hoje.strftime('%d/%m/%Y')}</b>") + "\n" + secao_testes
         if not texto and manual:  # manual run: always answer, so the link below arrives
             texto = f"<b>◆ Radar de vagas · {hoje.strftime('%d/%m/%Y')}</b>\nRodada manual: nada novo acima do limiar."
         if texto and os.getenv("SHEET_ID"):

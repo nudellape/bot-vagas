@@ -547,3 +547,21 @@ def test_bolsa_publicada_ou_estimada():
                                 cidade="Campinas", tipo="vacancy_type_internship",
                                 descricao="Cursando Administração. Jornada de 20 horas semanais."), CFG, HOJE)
     assert meio.bolsa_estimada == "R$ 1.000 a 1.400 (estimativa)"
+
+
+def test_testes_prazos_e_telegram():
+    from datetime import date
+    from bot import testes
+    linhas = [
+        {"Chave": "a", "Programa": "Programa de Estágio Tech.AI", "Etapa": "Assessment", "Prazo": "2026-11-30",
+         "Hora": "23:59", "Link do teste": "https://lxp.ada.tech/x", "E-mail": "https://mail/x"},
+        {"Chave": "a", "Programa": "dup", "Etapa": "dup", "Prazo": "2026-11-30"},
+        {"Chave": "b", "Programa": "Henkel", "Etapa": "Testes Mindsight", "Prazo": "2026-11-03", "Hora": "12:00"},
+        {"Chave": "c", "Programa": "Rodobens", "Etapa": "Case", "Prazo": "2026-12-10"},
+    ]
+    ts = testes.normalizar(linhas, date(2026, 11, 29))
+    assert [t["programa"] for t in ts] == ["Programa de Estágio Tech.AI", "Rodobens"]
+    assert ts[0]["dias"] == 1
+    txt = testes.texto_telegram(ts)
+    assert "amanhã" in txt and "23:59" in txt and "Rodobens" not in txt and 'href="https://lxp.ada.tech/x"' in txt
+    assert testes.texto_telegram([]) == ""

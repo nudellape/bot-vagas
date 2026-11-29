@@ -86,8 +86,10 @@ def _detalhe(texto) -> list[dict]:
 
 
 def gerar_site(linhas: list[dict], novas: list[dict], empresas: list[dict], agora: datetime,
-               destino: str = "_site/index.html", paginas: list[dict] | None = None) -> str:
+               destino: str = "_site/index.html", paginas: list[dict] | None = None,
+               testes: list[dict] | None = None) -> str:
     dados = _dados(linhas, {r.get("ID") for r in novas}, empresas, agora, paginas)
+    dados["testes"] = testes or []
     js = json.dumps(dados, ensure_ascii=False).replace("</", "<\\/")
     html = MODELO.replace("__DADOS__", js)
     p = Path(destino)
