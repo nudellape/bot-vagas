@@ -195,8 +195,9 @@ def test_agrobase_le_feed_filtra_cidade_e_data():
 LISTA = """<div><a href="/iniciacao-cientifica-em-agricultura-digital-na-unicamp/59001">Iniciação científica em
 agricultura digital na Unicamp</a><a href="/pos-doutorado-em-fisica-na-usp/59002">Pós-doutorado em física na USP</a>
 <a href="https://agencia.fapesp.br/treinamento-tecnico-na-unicamp-de-limeira/59003">Treinamento técnico na Unicamp de Limeira</a></div>"""
-NOTICIA = """<html><body><h1>Iniciação científica em agricultura digital na Unicamp</h1><p>10 de novembro de 2026</p>
-<p>Uma vaga de iniciação científica está disponível na Feagri-Unicamp. As inscrições vão até 30/11.</p>
+_PRAZO_FAPESP = __import__("datetime").date.today() + __import__("datetime").timedelta(days=20)
+NOTICIA = f"""<html><body><h1>Iniciação científica em agricultura digital na Unicamp</h1><p>10 de novembro de 2026</p>
+<p>Uma vaga de iniciação científica está disponível na Feagri-Unicamp. As inscrições vão até {_PRAZO_FAPESP:%d/%m/%Y}.</p>
 <p>Mais informações em: www.fapesp.br/oportunidades/9901/.</p></body></html>"""
 
 
@@ -215,7 +216,7 @@ def test_fapesp_listagem_e_noticia(monkeypatch):
     vagas, avisos, ok, ids = fapesp.coletar({**CFG, "fapesp": {"paginas": 1}}, S())
     assert len(vagas) == 1 and ok == set()
     v = vagas[0]
-    assert v.cidade == "Campinas" and v.prazo == "2026-11-30" and v.publicada_em == "2026-11-10"
+    assert v.cidade == "Campinas" and v.prazo == _PRAZO_FAPESP.isoformat() and v.publicada_em == "2026-11-10"
     assert v.link == "https://www.fapesp.br/oportunidades/9901/" and v.id == "fapesp:9901"
     assert analise.eh_estagio(v)
 

@@ -204,7 +204,8 @@ def main(argv: list[str] | None = None) -> int:
     if not a.sem_alerta:
         texto = alertas.montar_texto(novas, mudancas, erros, cfg["perfil"]["limiar_alerta"], hoje.strftime("%d/%m/%Y"))
         manual = os.getenv("GITHUB_EVENT_NAME") == "workflow_dispatch"
-        secao_testes = mod_testes.texto_telegram(lista_testes)
+        # the bot runs 3x a day; test deadlines go out in the morning run (or a manual one) only
+        secao_testes = mod_testes.texto_telegram(lista_testes) if (manual or agora.hour < 12) else ""
         if secao_testes:  # a test deadline is reason enough to message, even with no new jobs
             texto = (texto or f"<b>◆ Radar de vagas · {hoje.strftime('%d/%m/%Y')}</b>") + "\n" + secao_testes
         if not texto and manual:  # manual run: always answer, so the link below arrives
