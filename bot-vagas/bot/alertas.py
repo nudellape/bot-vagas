@@ -31,7 +31,8 @@ def montar_texto(novas: list[dict], mudancas: list[str], erros: list[str], limia
                 f"\n<b>{e(r['Nota'])}</b> · [{e(r.get('Tipo', 'Estágio'))}]{' ✉ do seu e-mail ·' if do_email(r) else ''} {e(r['Empresa'])}: <a href=\"{e(r['Link'])}\">{e(r['Vaga'])}</a>\n"
                 f"{e(r['Cidade'])} · {e(r['Modalidade'])} · {e(r['Carga horária'])}\n"
                 f"Publicação: {e(iso_para_br(r['Publicação']))} · Prazo: {e(iso_para_br(r['Prazo']))}"
-                + (f"\n⚠ {e(r['Alertas'])}" if r.get("Alertas") else ""))
+                + (f"\n⚠ {e(r['Alertas'])}" if r.get("Alertas") else "")
+                + (f"\n<i>IA: {e(r['Comentário IA'])}</i>" if r.get("Comentário IA") else ""))
     abaixo = len(novas) - len(relevantes)
     if abaixo:
         linhas.append(f"\n{abaixo} nova(s) abaixo do limiar registrada(s) só na planilha.")

@@ -59,6 +59,8 @@ def _dados(linhas: list[dict], novas_ids: set[str], empresas: list[dict], agora:
             "pts_aprendizado": _int(r.get("Pts aprendizado")) or 4,
             # pontos por critério, para o app mostrar "Por que essa nota?"
             "detalhe": _detalhe(r.get("Detalhe da nota", "")),
+            # comentário curto da IA (Gemini), só nas vagas que viraram alerta; "" quando não houver
+            "comentario_ia": str(r.get("Comentário IA", "") or ""),
         })
     emp = []
     for e in empresas:

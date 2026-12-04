@@ -25,7 +25,7 @@ log = logging.getLogger(__name__)
 # Ordem pensada para leitura: o que importa primeiro; colunas técnicas no fim (ocultas).
 COLUNAS = [
     "Nota", "Status", "Tipo", "Empresa", "Vaga", "Cidade", "Modalidade", "Prazo", "Link da vaga", "Alertas",
-    "Carga horária", "Cursos aceitos", "Bolsa e benefícios", "Publicação", "Minhas notas",
+    "Carga horária", "Cursos aceitos", "Bolsa e benefícios", "Publicação", "Minhas notas", "Comentário IA",
     "Detalhe da nota", "Verificação", "Data da descoberta", "Última vez vista", "Fonte", "ID", "URL",
     # dados neutros (ocultos), usados pelo app para a nota pessoal de cada usuário
     "Horas semana", "Curso categoria", "Formatura exigida", "Áreas", "Trecho", "Alertas gerais", "Pts aprendizado",
@@ -236,7 +236,7 @@ class RegistroSheets:
         col = COLUNAS.index
         larguras = {"Nota": 55, "Status": 150, "Tipo": 80, "Empresa": 170, "Vaga": 330, "Cidade": 110,
                     "Modalidade": 95, "Prazo": 95, "Link da vaga": 160, "Alertas": 260, "Carga horária": 100,
-                    "Cursos aceitos": 200, "Bolsa e benefícios": 220, "Publicação": 90, "Minhas notas": 220}
+                    "Cursos aceitos": 200, "Bolsa e benefícios": 220, "Publicação": 90, "Minhas notas": 220, "Comentário IA": 320}
 
         def faixa(c0, c1=None, r0=0, r1=None):
             d = {"sheetId": sid, "startColumnIndex": c0, "endColumnIndex": (c1 if c1 is not None else c0 + 1),

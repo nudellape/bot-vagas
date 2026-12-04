@@ -566,3 +566,77 @@ def test_testes_prazos_e_telegram():
     txt = testes.texto_telegram(ts)
     assert "amanhã" in txt and "23:59" in txt and "Rodobens" not in txt and 'href="https://lxp.ada.tech/x"' in txt
     assert testes.texto_telegram([]) == ""
+
+
+# ------------------------------------------------------------------ IA (Gemini)
+
+class _RespIA:
+    def __init__(self, status, corpo=None):
+        self.status_code, self._c = status, corpo or {}
+    def raise_for_status(self):
+        if self.status_code >= 400:
+            raise RuntimeError(f"HTTP {self.status_code}")
+    def json(self):
+        return self._c
+
+
+class _SessaoIA:
+    def __init__(self, respostas):
+        self.respostas, self.chamadas = list(respostas), []
+    def post(self, url, **kw):
+        self.chamadas.append(url)
+        return self.respostas.pop(0)
+
+
+def _ok(texto):
+    return _RespIA(200, {"candidates": [{"content": {"parts": [{"text": texto}]}}]})
+
+
+_CFG_IA = {"perfil": {"limiar_alerta": 55},
+           "ia": {"modelos": ["modelo-a", "modelo-b"], "perfil": "Estudante de engenharia.", "max_por_rodada": 5}}
+
+
+def _linhas_ia():
+    return [{"ID": "gupy:1", "Nota": 80, "Empresa": "X", "Vaga": "Estágio Dados"},
+            {"ID": "gupy:2", "Nota": 30, "Empresa": "Y", "Vaga": "Estágio Vendas"}]
+
+
+def test_ia_sem_chave_nao_chama_nada(monkeypatch):
+    from bot import ia
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    s = _SessaoIA([])
+    assert ia.comentar_novas(_linhas_ia(), {}, _CFG_IA, s) == 0 and s.chamadas == []
+
+
+def test_ia_comenta_so_quem_vira_alerta(monkeypatch):
+    from bot import ia
+    monkeypatch.setenv("GEMINI_API_KEY", "x")
+    linhas = _linhas_ia()
+    s = _SessaoIA([_ok("Pede **Python** e SQL. Combina com o robô de vagas.")])
+    assert ia.comentar_novas(linhas, {"gupy:1": "Python e SQL"}, _CFG_IA, s) == 1
+    assert linhas[0]["Comentário IA"] == "Pede Python e SQL. Combina com o robô de vagas."
+    assert "Comentário IA" not in linhas[1] and len(s.chamadas) == 1
+
+
+def test_ia_modelo_404_passa_para_o_proximo(monkeypatch):
+    from bot import ia
+    monkeypatch.setenv("GEMINI_API_KEY", "x")
+    s = _SessaoIA([_RespIA(404), _ok("Pede Excel.")])
+    assert ia.gerar_comentario(ia._dados({}), _CFG_IA, s, pausa=0) == "Pede Excel."
+    assert "modelo-a" in s.chamadas[0] and "modelo-b" in s.chamadas[1]
+
+
+def test_ia_falha_3_vezes_e_alerta_sai_sem_comentario(monkeypatch):
+    from bot import alertas, ia
+    monkeypatch.setenv("GEMINI_API_KEY", "x")
+    linhas = _linhas_ia()
+    for r in linhas:
+        r.update({"Tipo": "Estágio", "Link": "https://x", "Cidade": "Campinas", "Modalidade": "remoto",
+                  "Carga horária": "30h", "Publicação": "2026-12-01", "Prazo": "2026-12-20"})
+    s = _SessaoIA([_RespIA(500)] * 3)
+    monkeypatch.setattr("time.sleep", lambda *_: None)
+    assert ia.comentar_novas(linhas, {}, _CFG_IA, s) == 0 and len(s.chamadas) == 3
+    texto = alertas.montar_texto(linhas, [], [], 55, "04/12/2026")
+    assert "Estágio Dados" in texto and "IA:" not in texto
+    linhas[0]["Comentário IA"] = "Pede Python."
+    assert "<i>IA: Pede Python.</i>" in alertas.montar_texto(linhas, [], [], 55, "04/12/2026")

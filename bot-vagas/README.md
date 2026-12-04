@@ -62,6 +62,17 @@ Aba **Actions > Busca diária de vagas > Run workflow**. Em 2 a 10 minutos:
 
 Se o log mostrar erro 403 ou 429 em todas as consultas da Gupy, o portal está bloqueando os servidores do GitHub. Nesse caso, rode no seu computador (abaixo) ou me avise para adaptarmos.
 
+### 7. IA (opcional): comentário do Gemini em cada alerta
+O bot pode pedir ao Gemini 1 ou 2 frases sobre cada vaga nova que vira alerta: o que a vaga pede e o que combina (ou falta) no seu perfil.
+As **regras do bot continuam decidindo** filtro e nota; a IA só recebe esses resultados prontos e escreve o comentário.
+Se a IA falhar 3 vezes, o alerta sai normalmente, sem o comentário.
+
+1. Acesse aistudio.google.com, entre com sua conta Google e clique em **Get API key > Create API key** (o plano gratuito basta: são no máximo 10 chamadas por rodada).
+2. No GitHub, crie o segredo `GEMINI_API_KEY` com essa chave.
+3. Pronto. O comentário aparece em itálico no Telegram, na coluna **Comentário IA** da planilha e no campo `comentario_ia` do `vagas.json`.
+
+O perfil que a IA usa e a lista de modelos ficam em `config.yaml`, na seção `ia:`.
+
 ---
 
 ## Rodar no computador (teste ou alternativa)
