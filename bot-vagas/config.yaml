@@ -11,6 +11,22 @@ perfil:
   # só as acima do limiar viram mensagem.
   limiar_alerta: 55
 
+# IA (Gemini): escreve 1 ou 2 frases sobre cada vaga nova que vai virar alerta.
+# As regras acima continuam decidindo filtro e nota; a IA só comenta.
+# Precisa do segredo GEMINI_API_KEY no GitHub. Sem ele, o bot funciona igual, sem comentário.
+ia:
+  ativo: true
+  max_por_rodada: 10        # no máximo 10 chamadas por rodada (o bot roda 3x por dia)
+  # tenta na ordem; se um modelo sair do ar (erro 404), passa para o próximo
+  modelos: [gemini-flash-latest, gemini-3.6-flash, gemini-3.5-flash-lite]
+  perfil: |
+    Estudante de Engenharia Agrícola na Unicamp (10º semestre, formatura prevista dez/2028), com técnico em Informática (ETEC).
+    Quase 6 anos no administrativo-financeiro de uma empresa de biotecnologia: contas a receber, conciliação bancária,
+    automação de boletos em Excel VBA e ferramentas de indicadores em Python.
+    Projetos: robô de vagas em Python (APIs REST, Google Sheets, Telegram, GitHub Actions) com app usado por colegas;
+    modelo preditivo em Python para agricultura; ferramenta de irrigação e adubação com dados de clima.
+    Inglês avançado. Prefere estágio remoto ou híbrido, com horário flexível, em Campinas e região.
+
 localizacao:
   # Nu mora em Barão Geraldo (distrito de Campinas) e vai de moto 125cc: só Campinas e região próxima.
   prioridade_1: [Campinas, Paulínia, Sumaré]

@@ -18,7 +18,7 @@ from zoneinfo import ZoneInfo
 import requests
 import yaml
 
-from . import alertas, analise, registro
+from . import alertas, analise, ia, registro
 from .models import Vaga
 from .sources import (agrobase, alertas_email, alertas_google, ciadetalentos, eureca, fapesp, gupy, noventaenove,
                       programas, smartrecruiters, vagascom, workday)
@@ -162,6 +162,11 @@ def main(argv: list[str] | None = None) -> int:
         if r.get("Status") in ("nova", "analisar") and (analise.titulo_excluido(str(r.get("Vaga", "")), cfg) or fora_da_area):
             r["Status"] = "descartada"
             r["Minhas notas"] = (str(r.get("Minhas notas") or "") + " [descartada automaticamente: fora do perfil]").strip()
+    # IA: comentário curto nas vagas novas que vão virar alerta (as regras já decidiram tudo antes)
+    try:
+        ia.comentar_novas(novas, {v.id: v.descricao for v in vagas}, cfg)
+    except Exception as e:  # noqa: BLE001
+        log.warning("IA não comentou as vagas (alerta sai sem comentário): %s", e)
     reg.gravar(linhas)
 
     resumo_vigia = []
