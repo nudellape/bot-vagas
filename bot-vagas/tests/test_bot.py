@@ -640,3 +640,17 @@ def test_ia_falha_3_vezes_e_alerta_sai_sem_comentario(monkeypatch):
     assert "Estágio Dados" in texto and "IA:" not in texto
     linhas[0]["Comentário IA"] = "Pede Python."
     assert "<i>IA: Pede Python.</i>" in alertas.montar_texto(linhas, [], [], 55, "04/12/2026")
+
+
+def test_unicamp_carreiras_le_arquivo_e_expira():
+    from datetime import date
+
+    from bot.sources import unicamp_carreiras as u
+    linhas = [
+        {"codigo": "1", "titulo": "Estágio Meio Ambiente", "empresa": "X", "cidade": "Sumaré", "coletado_em": "2026-12-08"},
+        {"codigo": "2", "titulo": "Estágio antigo", "empresa": "Y", "cidade": "Campinas", "coletado_em": "2026-10-01"},
+        {"codigo": "3", "titulo": "Estágio remoto", "empresa": "Z", "cidade": "remoto", "coletado_em": "2026-12-08"},
+    ]
+    v = u.vagas_das_linhas(linhas, date(2026, 12, 8), dias=21)
+    assert [x.id for x in v] == ["unicamp:1", "unicamp:3"]
+    assert v[1].modalidade == "remoto" and "código 3" in v[1].verificacao

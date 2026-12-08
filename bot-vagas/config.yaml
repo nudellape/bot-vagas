@@ -165,6 +165,12 @@ alertas_email:
   aba: "Alertas e-mail"
   dias: 30          # ignora vagas recebidas há mais tempo
 
+# Unicamp Carreiras (só abre com login): vagas copiadas com Nu logado no navegador,
+# salvas em dados/unicamp_carreiras.json. Valem por `dias` depois da coleta.
+unicamp_carreiras:
+  ativo: true
+  dias: 21
+
 # Empresas-alvo dos polos perto de Barão Geraldo -> aba "Empresas" da planilha
 # (quantas vagas de cada uma o bot achou + links de busca na Gupy e LinkedIn).
 # "busca" = termo usado nos links; "apelidos" = nomes que aparecem nas vagas.

@@ -21,7 +21,7 @@ import yaml
 from . import alertas, analise, ia, registro
 from .models import Vaga
 from .sources import (agrobase, alertas_email, alertas_google, ciadetalentos, eureca, fapesp, gupy, noventaenove,
-                      programas, smartrecruiters, vagascom, workday)
+                      programas, smartrecruiters, unicamp_carreiras, vagascom, workday)
 from .text import contains_any, norm
 
 log = logging.getLogger("bot")
@@ -90,7 +90,7 @@ def coletar_tudo(cfg: dict, session: requests.Session | None = None):
     if not e_gupy:  # só considera a Gupy "completa" se nenhuma consulta falhou
         fontes_ok.add("gupy:")
     extras, extras_ids = [], set()
-    for fonte in (workday, smartrecruiters, eureca, noventaenove, ciadetalentos, vagascom, agrobase, fapesp, alertas_google, alertas_email, programas):
+    for fonte in (workday, smartrecruiters, eureca, noventaenove, ciadetalentos, vagascom, agrobase, fapesp, alertas_google, alertas_email, unicamp_carreiras, programas):
         v, avisos, ok, ids = fonte.coletar(cfg, s)
         extras += v
         extras_ids |= ids
